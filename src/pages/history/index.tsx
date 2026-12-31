@@ -29,6 +29,7 @@ export default function TransactionHistory() {
   const [addressRequest, setAddressRequest] = useState(0);
   const [walletAddress, setWalletAddress] = useState<string>("");
   const [addressPending, setAddressPending] = useState(false);
+  const [addressFailed, setAddressFailed] = useState(false);
   const filterButtonHoverClass = "hover:bg-[color-mix(in_oklab,hsl(var(--background))_93%,hsl(var(--primary))_7%)] hover:text-[hsl(var(--button-hover-foreground))] transition-colors";
 
   const loadTransactions = useCallback(async () => {
@@ -51,6 +52,7 @@ export default function TransactionHistory() {
   useEffect(() => {
     // Fetch wallet address when connected
     setWalletAddress("");
+    setAddressFailed(false);
     setAddressPending(isConnected);
     if (!isConnected) return;
 
@@ -62,7 +64,10 @@ export default function TransactionHistory() {
       .then((address) => {
         if (!stale) setWalletAddress(address);
       })
-      .catch((error) => console.error("Failed to get wallet address:", error))
+      .catch((error) => {
+        console.error("Failed to get wallet address:", error);
+        if (!stale) setAddressFailed(true);
+      })
       .finally(() => {
         if (!stale) setAddressPending(false);
       });
@@ -157,6 +162,12 @@ export default function TransactionHistory() {
               </Button>
             </div>
           </div>
+
+          {addressFailed && (
+            <p role="alert" className="mb-4 text-sm text-destructive">
+              Could not read your wallet address, so your wallet's records are missing below. Use Refresh to try again.
+            </p>
+          )}
 
           {/* Filters */}
           <div className="mb-4 md:mb-6 space-y-3">
